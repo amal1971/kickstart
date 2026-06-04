@@ -1,0 +1,6 @@
+{
+  "name": "Kickstart",
+  "description": "An AI-powered task initiation tool that helps you go from stuck to started in a few minutes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

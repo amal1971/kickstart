@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-clay-canvas: #fffaf0;
+  --color-clay-primary: #0a0a0a;
+  --color-clay-primary-active: #1f1f1f;
+  --color-clay-primary-disabled: #e5e5e5;
+  --color-clay-ink: #0a0a0a;
+  --color-clay-body: #3a3a3a;
+  --color-clay-body-strong: #1a1a1a;
+  --color-clay-muted: #6a6a6a;
+  --color-clay-muted-soft: #9a9a9a;
+  --color-clay-hairline: #e5e5e5;
+  --color-clay-hairline-soft: #f0f0f0;
+  
+  --color-clay-surface-soft: #faf5e8;
+  --color-clay-surface-card: #f5f0e0;
+  --color-clay-surface-strong: #ebe6d6;
+  
+  --color-clay-brand-pink: #ff4d8b;
+  --color-clay-brand-teal: #1a3a3a;
+  --color-clay-brand-lavender: #b8a4ed;
+  --color-clay-brand-peach: #ffb084;
+  --color-clay-brand-ochre: #e8b94a;
+  --color-clay-brand-mint: #a4d4c5;
+  --color-clay-brand-coral: #ff6b5a;
+  
+  --color-clay-success: #22c55e;
+  --color-clay-warning: #f59e0b;
+  --color-clay-error: #ef4444;
+}
+
+body {
+  background-color: var(--color-clay-canvas);
+  color: var(--color-clay-body);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
