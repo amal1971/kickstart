@@ -1,26 +1,49 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
 import dotenv from "dotenv";
 import { GoogleGenAI, Type } from "@google/genai";
 
-dotenv.config();
+// Load local env files (Render/production injects vars directly into process.env)
+for (const envFile of [".env.local", ".env"]) {
+  if (fs.existsSync(envFile)) {
+    dotenv.config({ path: envFile });
+  }
+}
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json());
 
-const apiKey = process.env.GEMINI_API_KEY?.trim() || "";
+function resolveGeminiApiKey(): string {
+  const candidates = [
+    process.env.GEMINI_API_KEY,
+    process.env.GOOGLE_API_KEY,
+    process.env.GOOGLE_GENAI_API_KEY,
+  ];
+  for (const value of candidates) {
+    const trimmed = value?.trim();
+    if (trimmed && trimmed !== "MY_GEMINI_API_KEY") {
+      return trimmed;
+    }
+  }
+  return "";
+}
+
+const apiKey = resolveGeminiApiKey();
 const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-2.5-flash"] as const;
 
-const ai = new GoogleGenAI({
-  apiKey: apiKey || undefined,
-  httpOptions: {
-    headers: {
-      "User-Agent": "aistudio-build",
-    },
-  },
-});
+const ai = apiKey
+  ? new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    })
+  : null;
 
 if (!apiKey) {
   console.error(
@@ -32,6 +55,20 @@ if (!apiKey) {
 }
 
 // Exponential backoff and retry helper for calling the Gemini API
+function isNonRetryableGeminiError(error: any): boolean {
+  const status = Number(error?.status || error?.error?.code || 0);
+  const message = String(error?.message || "").toLowerCase();
+  return (
+    status === 400 ||
+    status === 401 ||
+    status === 403 ||
+    status === 404 ||
+    message.includes("api key not valid") ||
+    message.includes("api_key_invalid") ||
+    message.includes("unregistered callers")
+  );
+}
+
 async function retryWithBackoff<T>(
   fn: () => Promise<T>,
   retries = 2,
@@ -40,7 +77,7 @@ async function retryWithBackoff<T>(
   try {
     return await fn();
   } catch (error: any) {
-    if (retries <= 0) {
+    if (retries <= 0 || isNonRetryableGeminiError(error)) {
       throw error;
     }
     const errMessage = String(error.message || "");
@@ -259,7 +296,7 @@ const planResponseSchema = {
 };
 
 async function generatePlanWithGemini(basePrompt: string, systemInstruction: string) {
-  if (!apiKey) {
+  if (!apiKey || !ai) {
     throw new Error("GEMINI_API_KEY is not configured on the server.");
   }
 
@@ -298,8 +335,18 @@ async function generatePlanWithGemini(basePrompt: string, systemInstruction: str
   throw lastError || new Error("All Gemini models failed.");
 }
 
+const apiRouter = express.Router();
+
+apiRouter.get("/health", (_req, res) => {
+  res.json({
+    ok: true,
+    geminiConfigured: Boolean(apiKey),
+    nodeEnv: process.env.NODE_ENV || "development",
+  });
+});
+
 // Endpoint to generate starting plans
-app.post("/api/plan", async (req, res) => {
+apiRouter.post("/plan", async (req, res) => {
   try {
     const { input, mode, priorPlan } = req.body;
 
@@ -397,13 +444,7 @@ Strictly return JSON matching the schema. Do not output anything other than raw 
   }
 });
 
-app.get("/api/health", (_req, res) => {
-  res.json({
-    ok: true,
-    geminiConfigured: Boolean(apiKey),
-    nodeEnv: process.env.NODE_ENV || "development",
-  });
-});
+app.use("/api", apiRouter);
 
 // Serve frontend with Vite configuration or statically in production
 async function startServer() {
