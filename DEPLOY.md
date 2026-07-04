@@ -51,6 +51,18 @@ git push -u origin main
 1. Open the URL Render shows (e.g. `https://kickstart-xxxx.onrender.com`)
 2. Enter a task → confirm a plan loads (AI or fallback)
 3. Run a short timer and finish the flow
+4. Check AI is connected: open `https://your-app.onrender.com/api/health` — `geminiConfigured` must be `true`
+5. If you see "Offline blueprint" or `isFallback: true`, add or fix `GEMINI_API_KEY` under **Environment** and redeploy
+
+### Fix: "AI coach busy" / offline fallback on production
+
+This almost always means **`GEMINI_API_KEY` is missing or invalid** on Render (not high demand).
+
+1. Render Dashboard → your **kickstart** service → **Environment**
+2. Add or update: `GEMINI_API_KEY` = your key from [Google AI Studio](https://aistudio.google.com/apikey)
+3. **Save** (triggers redeploy)
+4. After deploy, visit `/api/health` — expect `{"ok":true,"geminiConfigured":true,...}`
+5. Generate a new plan — response should **not** include `"isFallback": true`
 
 ## Step 4 — Share with users
 

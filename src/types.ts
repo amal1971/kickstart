@@ -12,6 +12,7 @@ export type KickstartPlan = {
   doneForNow: string
   encouragement: string
   isFallback?: boolean
+  fallbackReason?: "missing_api_key" | "api_error"
 }
 
 export type KickstartSession = {

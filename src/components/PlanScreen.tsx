@@ -61,7 +61,15 @@ export default function PlanScreen({
             <div className="mb-5 p-3 bg-clay-brand-ochre/15 border border-clay-brand-ochre/25 rounded-xl text-[11px] text-clay-body font-sans flex items-start gap-2.5">
               <span className="w-2 h-2 rounded-full bg-clay-brand-ochre animate-pulse mt-1 flex-shrink-0" />
               <span>
-                <strong>High-Demand Mode:</strong> The Live AI Coach is currently busy. We've instantly activated your custom offline starting blueprint so your sprint can begin without delay.
+                {plan.fallbackReason === "missing_api_key" ? (
+                  <>
+                    <strong>Offline blueprint:</strong> The live AI coach is not connected on the server yet. You're seeing a built-in starting plan so you can still begin your sprint.
+                  </>
+                ) : (
+                  <>
+                    <strong>High-Demand Mode:</strong> The Live AI Coach is temporarily unavailable. We've activated your offline starting blueprint so your sprint can begin without delay.
+                  </>
+                )}
               </span>
             </div>
           )}
